@@ -7,7 +7,7 @@ apache2-data 2.4.71-1~deb13u1
 apache2-utils 2.4.71-1~deb13u1
 apt 3.0.4
 avahi-daemon 0.8-16
-base-files 13.8+deb13u7
+base-files 13.8+deb13u8
 base-passwd 3.6.7
 bash 5.2.37-2+b10
 borgbackup 1.4.0-5
@@ -55,8 +55,8 @@ libbpf1 1:1.5.0-3
 libbrotli1 1.1.0-2+deb13u1
 libbsd0 0.12.2-2
 libbz2-1.0 1.0.8-6
-libc-bin 2.41-12+deb13u4
-libc6 2.41-12+deb13u4
+libc-bin 2.41-12+deb13u5
+libc6 2.41-12+deb13u5
 libcap-ng0 0.8.5-4+b1
 libcap2 1:2.75-10+deb13u1+b3
 libcap2-bin 1:2.75-10+deb13u1+b3
@@ -209,7 +209,7 @@ ucf 3.0052
 udhcpc 1:1.37.0-6
 util-linux 2.41.5-0+deb13u1
 wsdd2 1.8.7+dfsg-1.2
-zlib1g 1:1.3.dfsg+really1.3.1-1+b1
+zlib1g 1:1.3.dfsg+really1.3.1-1+deb13u1
 # linux/arm64
 acl 2.3.2-2+b1
 adduser 3.152
@@ -219,7 +219,7 @@ apache2-data 2.4.71-1~deb13u1
 apache2-utils 2.4.71-1~deb13u1
 apt 3.0.4
 avahi-daemon 0.8-16
-base-files 13.8+deb13u7
+base-files 13.8+deb13u8
 base-passwd 3.6.7
 bash 5.2.37-2+b10
 borgbackup 1.4.0-5
@@ -267,8 +267,8 @@ libbpf1 1:1.5.0-3
 libbrotli1 1.1.0-2+deb13u1
 libbsd0 0.12.2-2
 libbz2-1.0 1.0.8-6
-libc-bin 2.41-12+deb13u4
-libc6 2.41-12+deb13u4
+libc-bin 2.41-12+deb13u5
+libc6 2.41-12+deb13u5
 libcap-ng0 0.8.5-4+b1
 libcap2 1:2.75-10+deb13u1+b3
 libcap2-bin 1:2.75-10+deb13u1+b3
@@ -421,4 +421,4 @@ ucf 3.0052
 udhcpc 1:1.37.0-6
 util-linux 2.41.5-0+deb13u1
 wsdd2 1.8.7+dfsg-1.2+b1
-zlib1g 1:1.3.dfsg+really1.3.1-1+b1
+zlib1g 1:1.3.dfsg+really1.3.1-1+deb13u1
