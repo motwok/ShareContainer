@@ -217,14 +217,52 @@ docker exec -it fileserver passwd alice
 | `protocols` | all | Protocols that serve this share. |
 | `macos`, `recycle`, `guest`, `encryption` | from `smb` | Per-share override. |
 | `extra` | none | Further `smb.conf` parameters for this share. |
+| `posix_acls` | `true` | Set the lists as POSIX ACLs. Turn it off only for a file system without ACL support; see [Shares without POSIX ACLs](#shares-without-posix-acls). |
 
 The lists are set as POSIX ACLs on the share folder, so every protocol sees the same rights; users on no
 list have no access at all. The top folder belongs to root. At every start the folder's ACLs are set;
 existing files and folders below are updated only when the lists changed. The file system must support
-POSIX ACLs (ext4, XFS, Btrfs, ZFS with `acltype=posix`).
+POSIX ACLs (ext4, XFS, Btrfs, ZFS with `acltype=posix`). On a file system without ACL support the start
+stops, unless the share has `posix_acls: false`.
 
 SFTP cannot be restricted per share (there is no chroot), so a share may only exclude `sftp` if none of
 its users may use SFTP.
+
+## Shares without POSIX ACLs
+
+Some file systems cannot store POSIX ACLs, for example an rclone volume (FUSE), CIFS or NFS. For such a
+share set `posix_acls: false`. The container then sets no ACLs there and logs a warning at every start;
+reading and writing are decided by the protocols:
+
+- SMB: the share is read-only, the write list may write (`write list`).
+- WebDAV: writing methods only for the write list.
+- rsync and Borg: writing only for the write list.
+- SFTP has no per-share restriction, so only the file system can keep users off. Users on the read list
+  must not use SFTP (the check reports it). At start the container tests, for every user that may use
+  SFTP and is not on the write list, whether that user can enter the folder; if so, the start stops.
+
+Every protocol runs as the logged-in user, so the file system must let the users of the lists in and keep
+everyone else out. For an rclone volume: owner root, a group of `share.yaml` that holds the users of the
+lists, no rights for others, and `default_permissions`, so the kernel checks these rights:
+
+```yaml
+volumes:
+  remote:
+    driver: rclone
+    driver_opts:
+      remote: "myremote:path"
+      allow_other: "true"
+      default_permissions: "true"
+      uid: "0"
+      gid: "3000"
+      dir_perms: "0770"
+      file_perms: "0660"
+      vfs_cache_mode: full
+```
+
+There are no extended attributes either: Windows ACLs and macOS support do not apply to such a share
+(`macos: true` on the share is an error), the recycle bin does. All files show the owner and group of the
+mount.
 
 ## Windows ACLs
 
