@@ -128,7 +128,7 @@ libsepol2 3.8.1-1
 libsmartcols1 2.41.5-0+deb13u1
 libsqlite3-0 3.46.1-7+deb13u2
 libssh2-1t64 1.11.1-1+deb13u2
-libssl3t64 3.5.9-1~deb13u1
+libssl3t64 3.5.10-1~deb13u1
 libstdc++6 14.2.0-19
 libsystemd-shared 257.13-1~deb13u1
 libsystemd0 257.13-1~deb13u1
@@ -164,8 +164,8 @@ netbase 6.5
 openssh-client 1:10.0p1-7+deb13u4
 openssh-server 1:10.0p1-7+deb13u4
 openssh-sftp-server 1:10.0p1-7+deb13u4
-openssl 3.5.9-1~deb13u1
-openssl-provider-legacy 3.5.9-1~deb13u1
+openssl 3.5.10-1~deb13u1
+openssl-provider-legacy 3.5.10-1~deb13u1
 passwd 1:4.17.4-2
 perl 5.40.1-6+deb13u1
 perl-base 5.40.1-6+deb13u1
@@ -340,7 +340,7 @@ libsepol2 3.8.1-1
 libsmartcols1 2.41.5-0+deb13u1
 libsqlite3-0 3.46.1-7+deb13u2
 libssh2-1t64 1.11.1-1+deb13u2
-libssl3t64 3.5.9-1~deb13u1
+libssl3t64 3.5.10-1~deb13u1
 libstdc++6 14.2.0-19
 libsystemd-shared 257.13-1~deb13u1
 libsystemd0 257.13-1~deb13u1
@@ -376,8 +376,8 @@ netbase 6.5
 openssh-client 1:10.0p1-7+deb13u4
 openssh-server 1:10.0p1-7+deb13u4
 openssh-sftp-server 1:10.0p1-7+deb13u4
-openssl 3.5.9-1~deb13u1
-openssl-provider-legacy 3.5.9-1~deb13u1
+openssl 3.5.10-1~deb13u1
+openssl-provider-legacy 3.5.10-1~deb13u1
 passwd 1:4.17.4-2
 perl 5.40.1-6+deb13u1
 perl-base 5.40.1-6+deb13u1
