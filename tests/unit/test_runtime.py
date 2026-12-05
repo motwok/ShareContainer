@@ -320,3 +320,26 @@ def test_clear_leases(cfg, fs):
     network.clear_leases(cfg)
     assert not os.path.exists(network.lease_file("eth0"))
     network.clear_leases(cfg)
+
+
+def test_acls_without_posix_acls(cfg, rec, fs):
+    for s in cfg.shares:
+        s.path = str(fs) + s.path
+    data = cfg.shares[0]
+    data.posix_acls = False
+    rec.fail.add("setpriv")
+    acls.apply(cfg)
+    cmds = [c[0] for c in rec.calls]
+    assert not any(c[0] == "setfacl" and c[-1] == data.path for c in cmds)
+    # alice writes, bob has no sftp: only the guest is checked.
+    assert [c for c in cmds if c[0] == "setpriv"] == [
+        ["setpriv", "--reuid=2009", "--regid=2009", "--init-groups", "test", "-x", data.path]]
+    assert data.path not in json.load(open(paths.ACL_STATE))
+
+
+def test_acls_without_posix_acls_reachable(cfg, rec, fs):
+    for s in cfg.shares:
+        s.path = str(fs) + s.path
+    cfg.shares[0].posix_acls = False
+    with pytest.raises(acls.AclError, match="user anonymous may use sftp and can enter"):
+        acls.apply(cfg)
