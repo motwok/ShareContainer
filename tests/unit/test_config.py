@@ -157,3 +157,16 @@ def test_load(tmp_path):
     p.write_text("server:\n  name: X\nnetwork:\n  interfaces:\n    - name: eth0\n      speed: 1000000000\n"
                  "smb:\n  enabled: true\n")
     assert config.load(str(p)).name == "X"
+
+
+def test_share_without_posix_acls(raw):
+    raw["shares"][0]["posix_acls"] = False
+    cfg = parse(raw)
+    assert not cfg.shares[0].posix_acls and cfg.shares[1].posix_acls
+    raw["shares"][0]["macos"] = True
+    raw["shares"][1]["posix_acls"] = False
+    out = errors(raw)
+    assert "shares.data.macos: needs extended attributes" in out
+    assert "user anonymous is on the read list and may use sftp" in out
+    raw["shares"][0]["posix_acls"] = "no"
+    assert "shares[0].posix_acls: must be true or false" in errors(raw)

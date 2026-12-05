@@ -70,6 +70,7 @@ class Share:
     guest: object
     encryption: object
     extra: dict
+    posix_acls: bool = True
 
 
 @dataclass
@@ -354,14 +355,15 @@ def parse(data):
     for i, sh in enumerate(r.items(top.get("shares"), "shares")):
         w = f"shares[{i}]"
         sh = r.mapping(sh, w, ("name", "path", "read", "write", "protocols", "macos", "recycle", "guest",
-                               "encryption", "extra"))
+                               "encryption", "extra", "posix_acls"))
         sname = r.string(sh, "name", w, None, SHARE_RE, required=True)
         path = r.string(sh, "path", w, f"/shares/{sname}" if sname else "")
         entry = re.compile(r"^@?[a-z_][a-z0-9_-]{0,31}$")
         shares.append(Share(sname, path, r.names(sh, "read", w, entry), r.names(sh, "write", w, entry),
                             r.protocols(sh, w), r.boolean(sh, "macos", w, None), r.boolean(sh, "recycle", w, None),
                             r.boolean(sh, "guest", w, None),
-                            r.string(sh, "encryption", w, None, choices=ENCRYPTION), r.extra(sh, w)))
+                            r.string(sh, "encryption", w, None, choices=ENCRYPTION), r.extra(sh, w),
+                            r.boolean(sh, "posix_acls", w, True)))
 
     cfg = Config(name, workgroup, log_level, interfaces, smb, ssh, dav, metrics, homes, groups, users, shares)
     if not r.errors:
@@ -437,6 +439,13 @@ def _check(cfg, r):
             for n in sorted(cfg.expand(s.read + s.write)):
                 if cfg.may(cfg.user(n), "sftp"):
                     r.err(w, f"excludes sftp, but user {n} may use sftp; SFTP cannot be restricted per share")
+        if not s.posix_acls:
+            if s.macos:
+                r.err(f"{w}.macos", "needs extended attributes, which a share without posix_acls does not have")
+            # Without ACLs SFTP cannot keep a reader from writing.
+            for n in sorted(set(cfg.share_users(s, "sftp")) - set(cfg.share_users(s, "sftp", write=True))):
+                r.err(w, f"user {n} is on the read list and may use sftp; without posix_acls SFTP cannot be "
+                         f"read-only, so put {n} on the write list or take sftp from {n}")
     if cfg.webdav.enabled and cfg.webdav.https:
         for f in ("/config/tls/cert.pem", "/config/tls/key.pem"):
             if not os.path.isfile(f):

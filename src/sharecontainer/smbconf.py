@@ -6,6 +6,9 @@ from .config import GUEST
 
 def _vfs(cfg, share):
     mods = []
+    if not share.posix_acls:
+        # No extended attributes there either.
+        return ["recycle"] if cfg.share_flag(share, "recycle") else []
     if cfg.smb.windows_acls:
         mods.append("acl_xattr")
     if cfg.share_flag(share, "macos"):
@@ -75,14 +78,17 @@ def generate(cfg):
         if "smb" not in s.protocols:
             continue
         users = cfg.share_users(s, "smb")
-        # Read and write rights come from the ACLs alone, as for SSH and WebDAV.
         p = [
             ("path", s.path),
             ("valid users", " ".join(users) if users else "nobody"),
-            ("read only", "no"),
+            ("read only", "no" if s.posix_acls else "yes"),
             ("guest ok", "yes" if cfg.guest_share(s) else "no"),
-            ("inherit acls", "yes"),
         ]
+        if s.posix_acls:
+            # Read and write rights come from the ACLs alone, as for SSH and WebDAV.
+            p.append(("inherit acls", "yes"))
+        elif cfg.share_users(s, "smb", write=True):
+            p.append(("write list", " ".join(cfg.share_users(s, "smb", write=True))))
         mods = _vfs(cfg, s)
         if mods:
             p.append(("vfs objects", " ".join(mods)))
@@ -106,6 +112,7 @@ def generate(cfg):
 class _Home:
     macos = None
     recycle = None
+    posix_acls = True
 
 
 _HOME = _Home()

@@ -107,3 +107,19 @@ def test_wsdd(cfg):
     assert discovery.wsdd_command(cfg) == ["wsdd2", "-w", "-i", "eth0", "-H", "FS", "-G", "WG"]
     cfg.workgroup = None
     assert discovery.wsdd_command(cfg) == ["wsdd2", "-w", "-i", "eth0", "-H", "FS"]
+
+
+def test_smbconf_without_posix_acls(raw):
+    raw["smb"].update({"windows_acls": True, "macos": True, "recycle": True})
+    raw["shares"][0]["posix_acls"] = False
+    raw["shares"].append({"name": "ro", "path": "/srv/ro", "read": ["bob"], "posix_acls": False})
+    out = smbconf.generate(config.parse(raw))
+    data = out.split("[data]")[1].split("[pub]")[0]
+    assert "read only = yes" in data and "write list = alice" in data
+    assert "inherit acls" not in data and "vfs objects = recycle\n" in data
+    ro = out.split("[ro]")[1]
+    assert "read only = yes" in ro and "write list" not in ro
+    assert "vfs objects = acl_xattr catia fruit streams_xattr recycle" in out.split("[pub]")[1]
+    raw["smb"]["recycle"] = False
+    out = smbconf.generate(config.parse(raw))
+    assert "vfs objects" not in out.split("[data]")[1].split("[pub]")[0]
