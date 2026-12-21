@@ -50,16 +50,23 @@ jobs:
               --title "chore(deps): update image packages" --body "Installed package versions changed." \
               --label dependencies
           # Pull request runs of github-actions[bot] wait for approval, and dispatched runs do not
-          # count as required checks, so the run is approved here.
+          # count as required checks, so the runs are approved here: Build, which is required, and
+          # Release Drafter.
           sha=$(git rev-parse HEAD)
-          ids=
+          waiting() {
+            gh run list --commit "$sha" --event pull_request --json databaseId,conclusion,workflowName \
+              --jq ".[] | select(.conclusion == \"action_required\") $1 | .databaseId"
+          }
+          build=
           for _ in $(seq 30); do
-            ids=$(gh run list --commit "$sha" --event pull_request --json databaseId,conclusion \
-              --jq '.[] | select(.conclusion == "action_required") | .databaseId')
-            [ -z "$ids" ] || break
+            build=$(waiting '| select(.workflowName == "Build")')
+            [ -z "$build" ] || break
             sleep 10
           done
-          [ -n "$ids" ] || { echo "::error::no pull request run waiting for approval"; exit 1; }
+          [ -n "$build" ] || { echo "::error::no Build run waiting for approval"; exit 1; }
+          # The other run is created at about the same time.
+          sleep 10
+          ids=$(waiting '')
           for id in $ids; do
             gh api -X POST "repos/${{ github.repository }}/actions/runs/$id/approve"
           done

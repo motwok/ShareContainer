@@ -90,7 +90,7 @@ jobs:
       - name: Draft release
         id: drafter
         if: steps.changed.outputs.release == 'true'
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@v8
         with:
           config-name: release-drafter.yml
           publish: false

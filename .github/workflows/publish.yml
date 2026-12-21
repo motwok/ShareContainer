@@ -127,7 +127,7 @@ jobs:
       - name: Move :latest
         run: docker buildx imagetools create -t "$IMG:latest" "$IMG:${{ inputs.version }}"
       - name: Publish release
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@v8
         with:
           config-name: release-drafter.yml
           version: ${{ inputs.version }}
